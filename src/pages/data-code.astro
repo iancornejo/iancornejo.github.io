@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Badge from "../components/Badge.astro";
+import Versions from "../components/Versions.astro";
 import { authorsHtml, datacode, newUntil } from "../lib/content";
 ---
 <Base title="Data + Code" description="Open-source software and published datasets by Ian C. Cornejo, including EccoPy and disdrometer data from PRECIP and Pre-CIP.">
@@ -15,16 +16,16 @@ import { authorsHtml, datacode, newUntil } from "../lib/content";
       {datacode.software.map((s) => {
         const until = newUntil(s.added);
         return (
-          <li class="dc-item">
+          <li class="dc-item" id={s.id}>
             <h3>{s.name}{until && <Badge kind="new" until={until} />}</h3>
             <p>{s.summary}</p>
             {(s.credit || s.reference_doi.length > 0) && (
               <p class="muted">{s.credit}{s.reference_doi.length > 0 && <> Algorithm {s.reference_doi.length > 1 ? "references" : "reference"}:{" "}{s.reference_doi.map((d, i) => <>{i > 0 && (i === s.reference_doi.length - 1 ? " and " : ", ")}<a href={`https://doi.org/${d}`}>doi:{d}</a></>)}.</>}</p>
             )}
-            <p class="muted">
-              {s.doi && <>Cite as <a href={`https://doi.org/${s.doi}`}>doi:{s.doi}</a>. </>}
-              {s.license && <>License: {s.license}.</>}
-            </p>
+            {s.versions.length > 0
+              ? <Versions versions={s.versions} conceptDoi={s.doi} />
+              : s.doi && <p class="muted">Cite as <a href={`https://doi.org/${s.doi}`}>doi:{s.doi}</a>.</p>}
+            {s.license && <p class="muted">License: {s.license}.</p>}
             {s.links.length > 0 && (
               <div class="btn-row">{s.links.map((l) => <a class="btn btn-sm" href={l.url}>{l.label}</a>)}</div>
             )}
@@ -40,7 +41,7 @@ import { authorsHtml, datacode, newUntil } from "../lib/content";
       {datacode.datasets.map((d) => {
         const until = newUntil(d.added);
         return (
-          <li class="dc-item">
+          <li class="dc-item" id={d.id}>
             <h3>{d.title}{until && <Badge kind="new" until={until} />}</h3>
             {d.summary && <p>{d.summary}</p>}
             <p class="muted">

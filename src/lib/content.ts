@@ -16,6 +16,17 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const text = z.string().trim().min(1);
 const link = z.object({ label: text, url: z.url() });
 
+/** Newest release first: by date, then by version number (1.0.1 before 1.0.0 on the same day). */
+function byNewestVersion(a: { version: string; date: string }, b: { version: string; date: string }): number {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+  const pa = a.version.split(".").map(Number), pb = b.version.split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pb[i] ?? 0) - (pa[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
 /** "off": the page isn't built. "preview": built but hidden (no menu link, not in the sitemap,
  *  marked noindex). "on": built and linked from the menu. */
 const PageMode = z.enum(["off", "preview", "on"]).default("off");
@@ -90,6 +101,11 @@ const DataCode = z.object({
       summary: text,
       license: z.string().optional(),
       doi: z.string().optional(),
+      // Releases with their Zenodo version DOIs; sorted newest first below, whatever the file's order.
+      versions: z
+        .array(z.object({ version: text, date, doi: text }))
+        .default([])
+        .transform((vs) => [...vs].sort(byNewestVersion)),
       credit: z.string().optional(),
       // One DOI or a list; shown as "Algorithm reference(s)" on the Data + Code page.
       reference_doi: z.union([z.string(), z.array(z.string())]).optional()

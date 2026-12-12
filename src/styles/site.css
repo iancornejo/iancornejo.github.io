@@ -30,6 +30,37 @@
 }
 .site-header .nav-precip { font-weight: var(--weight-bold); }
 
+/* Data + Code's menu: opens on hover with a mouse, and on keyboard focus anywhere. Touch screens
+   skip it (no hover there; a tap goes straight to the page, which lists the same things). */
+.has-menu { position: relative; }
+.nav-caret { display: none; transition: transform 160ms ease; }
+.nav-menu {
+  display: none; position: absolute; top: 100%; left: calc(-1 * var(--space-4)); z-index: 20;
+  min-width: 15rem; padding: var(--space-3) 0 var(--space-2);
+  background: var(--color-bg); border: 1px solid var(--color-rule-strong);
+}
+.site-header .nav-menu ul { display: block; margin: 0; padding: 0; }
+.nav-menu-label {
+  padding: 0 var(--space-4) var(--space-1); font-size: 0.75rem; font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-accent);
+}
+.site-header .nav-menu a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5);
+  min-height: 40px; padding: var(--space-2) var(--space-4); font-size: var(--text-sm);
+}
+.site-header .nav-menu a:hover { background: var(--color-surface); }
+.nav-menu-note { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8125rem; font-weight: var(--weight-regular); color: var(--color-text-muted); }
+.nav-new { display: inline-flex; color: var(--color-accent); }
+/* The version is red while the star is there; when the star lapses, it goes back to muted. */
+.nav-new + .nav-version { color: var(--color-accent); font-weight: var(--weight-medium); }
+.has-menu:focus-within > .nav-menu { display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .nav-caret { display: inline; }
+  .has-menu:hover > .nav-menu { display: block; }
+  .has-menu:hover .nav-caret, .has-menu:focus-within .nav-caret { transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) { .nav-caret { transition: none; } }
+
 main { padding-bottom: var(--space-10); }
 
 /* ---------- type helpers ---------- */
@@ -151,6 +182,30 @@ a.link:hover, .prose a:hover, .pub-cite a:hover, .footer-links a:hover, .cv a:ho
 .dc-item h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-lead); }
 .dc-item p { max-width: 46em; margin-top: var(--space-2); }
 .dc-item .btn-row { margin-top: var(--space-4); }
+.dc-item { scroll-margin-top: var(--space-6); }
+
+/* Releases with Zenodo DOI badges (Versions.astro). Fixed columns keep the badges lined up,
+   whether or not a row has a "New!" tag. */
+.versions { margin-top: var(--space-4); }
+.version-head { margin-bottom: var(--space-1); }
+.version-row {
+  display: grid; grid-template-columns: 5.5rem 11rem 4.75rem auto; align-items: center;
+  column-gap: var(--space-3); min-height: 32px; font-size: var(--text-sm);
+}
+.version-num { font-weight: var(--weight-semibold); }
+.version-current .version-num { font-size: 1rem; }
+.version-date { color: var(--color-text-muted); }
+.version-new .badge { margin-left: 0; }
+.doi-badge { display: inline-flex; justify-self: start; }
+.doi-badge img { display: block; height: 20px; width: auto; }
+.version-more { margin-top: var(--space-1); }
+.version-list { margin: 0 0 var(--space-2); padding: var(--space-1) 0 0; list-style: none; }
+.version-all .version-num { font-weight: var(--weight-medium); }
+@media (max-width: 560px) {
+  .version-row { grid-template-columns: auto auto 1fr; row-gap: 2px; padding-block: var(--space-1); }
+  .version-row .doi-badge { grid-column: 1 / -1; }
+  .version-new:empty { display: none; }
+}
 
 /* ---------- CV ---------- */
 .cv-section { padding-block: var(--space-7); border-top: var(--rule); }

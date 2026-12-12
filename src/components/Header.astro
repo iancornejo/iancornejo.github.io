@@ -2,12 +2,25 @@
 import RadarMark from "./RadarMark.astro";
 import DropMark from "./DropMark.astro";
 import Icon from "./Icon.astro";
-import { profile } from "../lib/content";
+import { datacode, newUntil, profile } from "../lib/content";
 
-const links = [
+interface MenuItem { href: string; label: string; note?: string; newUntil?: string | null }
+interface NavLink { href: string; label: string; menu?: { label: string; items: MenuItem[] } }
+
+// Data + Code opens a small menu of the software on hover (mouse) or keyboard focus, built from
+// datacode.yaml, so a new package appears there by itself. Datasets get their own group here later.
+const software: MenuItem[] = datacode.software.map((s) => ({
+  href: `/data-code/#${s.id}`,
+  label: s.name,
+  note: s.versions[0] ? `v${s.versions[0].version}` : undefined,
+  // A star before the current version while it's new (star = New!, same expiry as the page's tags)
+  newUntil: s.versions[0] ? newUntil(s.versions[0].date) : newUntil(s.added),
+}));
+
+const links: NavLink[] = [
   { href: "/", label: "Home" },
   { href: "/publications/", label: "Publications" },
-  { href: "/data-code/", label: "Data + Code" },
+  { href: "/data-code/", label: "Data + Code", menu: software.length ? { label: "Software", items: software } : undefined },
   { href: "/cv/", label: "CV" },
   // Lab and Join appear only when switched "on" in profile.yaml (D25: hidden for now).
   ...(profile.site.lab_page === "on" ? [{ href: "/lab/", label: "Lab" }] : []),
@@ -25,7 +38,21 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
   </a>
   <nav aria-label="Main">
     <ul>
-      {links.map((l) => (
+      {links.map((l) => l.menu ? (
+        <li class="has-menu">
+          <a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>
+            {l.label}<Icon name="chevron" size={12} class="nav-caret" />
+          </a>
+          <div class="nav-menu">
+            <p class="nav-menu-label">{l.menu.label}</p>
+            <ul>
+              {l.menu.items.map((m) => (
+                <li><a href={m.href}><span>{m.label}</span><span class="nav-menu-note">{m.newUntil && <span class="nav-new" data-until={m.newUntil} role="img" aria-label="New" title="New version"><Icon name="star" size={11} /></span>}{m.note && <span class="nav-version">{m.note}</span>}</span></a></li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ) : (
         <li><a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a></li>
       ))}
       <li>

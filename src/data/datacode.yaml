@@ -12,13 +12,32 @@ software:
       cross-sections, horizontal composites and full 3-D volumes, and works directly on NumPy
       arrays with no file I/O, so it fits any radar or file format.
     license: BSD-3-Clause
-    doi: 10.5281/zenodo.21840860        # concept DOI (always the latest release)
+    doi: 10.5281/zenodo.21840860        # concept DOI: cites every version, resolves to the newest (the CV uses it)
+    # One entry per release, any order (the page shows the newest as current and the rest under
+    # "Earlier versions"). `doi` is that release's Zenodo version DOI; `date` is the release date as in
+    # the CHANGELOG (Mountain time; Zenodo dates 1.2.0 Dec 12 because it uses UTC). Each version gets
+    # a "New!" tag for new_badge_days (profile.yaml) after its date. To add a release, copy a block.
+    versions:
+      - version: 1.2.0
+        date: 2026-12-11
+        doi: 10.5281/zenodo.25111892
+      - version: 1.1.0
+        date: 2026-11-22
+        doi: 10.5281/zenodo.24448209
+      - version: 1.0.1
+        date: 2026-08-07
+        doi: 10.5281/zenodo.21841371
+      - version: 1.0.0
+        date: 2026-08-07
+        doi: 10.5281/zenodo.21840861
     credit: >-
       An independent implementation of the ECCO algorithm by U. Romatschke and M. J. Dixon.
     reference_doi:   # Dixon and Romatschke (2022), then Romatschke and Dixon (2022), as in EccoPy's CITATION.cff
       - 10.1175/JTECH-D-22-0018.1
       - 10.1175/JTECH-D-22-0019.1
     links:
+      - label: Docs
+        url: https://iancornejo.github.io/EccoPy/
       - label: GitHub
         url: https://github.com/iancornejo/EccoPy
       - label: PyPI

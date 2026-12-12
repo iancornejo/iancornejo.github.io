@@ -1,0 +1,57 @@
+---
+// A software release list: the current version with its Zenodo DOI badge, then the earlier versions
+// (and the all-versions concept DOI) under a chevron, as native <details> so it works without JavaScript.
+// Each version carries a "New!" tag for new_badge_days after its release date.
+import Badge from "./Badge.astro";
+import Icon from "./Icon.astro";
+import { longDate, newUntil } from "../lib/content";
+
+interface Version { version: string; date: string; doi: string }
+interface Props { versions: Version[]; conceptDoi?: string }
+const { versions, conceptDoi } = Astro.props;
+const [current, ...earlier] = versions;
+const badge = (doi: string) => `https://zenodo.org/badge/DOI/${doi}.svg`;
+---
+{current && (
+  <div class="versions">
+    <p class="caps version-head">Current version</p>
+    <div class="version-row version-current">
+      <span class="version-num">v{current.version}</span>
+      <span class="version-date">{longDate(current.date)}</span>
+      <span class="version-new">{newUntil(current.date) && <Badge kind="new" until={newUntil(current.date)!} />}</span>
+      <a class="doi-badge" href={`https://doi.org/${current.doi}`}>
+        <img src={badge(current.doi)} alt={`DOI ${current.doi}`} height="20" decoding="async" />
+      </a>
+    </div>
+    {(earlier.length > 0 || conceptDoi) && (
+      <details class="pub-more version-more">
+        <summary>
+          <Icon name="chevron" class="chev" size={16} />
+          <span>{earlier.length > 0 ? `Earlier versions (${earlier.length})` : "All versions"}</span>
+        </summary>
+        <ul class="version-list">
+          {earlier.map((v) => (
+            <li class="version-row">
+              <span class="version-num">v{v.version}</span>
+              <span class="version-date">{longDate(v.date)}</span>
+              <span class="version-new">{newUntil(v.date) && <Badge kind="new" until={newUntil(v.date)!} />}</span>
+              <a class="doi-badge" href={`https://doi.org/${v.doi}`}>
+                <img src={badge(v.doi)} alt={`DOI ${v.doi}`} height="20" loading="lazy" decoding="async" />
+              </a>
+            </li>
+          ))}
+          {conceptDoi && (
+            <li class="version-row version-all">
+              <span class="version-num">All versions</span>
+              <span class="version-date">Resolves to the newest</span>
+              <span class="version-new"></span>
+              <a class="doi-badge" href={`https://doi.org/${conceptDoi}`}>
+                <img src={badge(conceptDoi)} alt={`DOI ${conceptDoi}`} height="20" loading="lazy" decoding="async" />
+              </a>
+            </li>
+          )}
+        </ul>
+      </details>
+    )}
+  </div>
+)}
